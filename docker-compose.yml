@@ -1,6 +1,7 @@
 services:
   qdrant:
-    image: qdrant/qdrant:latest
+    image: qdrant/qdrant:v1.15.4
+    pull_policy: if_not_present
     container_name: nous-brain-qdrant
     restart: unless-stopped
     volumes:
