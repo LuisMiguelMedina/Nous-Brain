@@ -63,7 +63,7 @@ def load_settings() -> BrainSettings:
     )
     embedding_model = os.environ.get(
         "BRAIN_EMBEDDING_MODEL",
-        "intfloat/multilingual-e5-small",
+        "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
     ).strip()
     sync_interval_seconds = int(os.environ.get("BRAIN_SYNC_INTERVAL_SECONDS", "1800"))
     chunk_size = int(os.environ.get("BRAIN_CHUNK_SIZE", "1800"))

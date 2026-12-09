@@ -5,7 +5,7 @@ Cerebro privado personal (0 tokens externos) para que tus agentes y skills consu
 ## Características
 
 - **Aislamiento estricto por área**: cada subcarpeta dentro de `knowledge/<area>/` tiene su propio índice FTS5 + colección vectorial en Qdrant (`brain_<area>`).
-- **0 tokens externos**: indexación y búsqueda híbrida usando SQLite FTS5 + embeddings locales (`fastembed` con `intfloat/multilingual-e5-small`) en Docker.
+- **0 tokens externos**: indexación y búsqueda híbrida usando SQLite FTS5 + embeddings locales (`fastembed` con `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`) en Docker.
 - **Tokens con permisos por área (`BRAIN_SCOPED_TOKENS`)**: usa un token limitado (ej. solo `odoo_patrones`) en tus agentes de trabajo sin exponer tus áreas personales.
 - **API REST + Endpoint MCP (`/mcp`)**: listo para conectar desde Antigravity, Cursor o scripts mediante tus propias Skills (`skills/nous-brain-template/SKILL.md`).
 

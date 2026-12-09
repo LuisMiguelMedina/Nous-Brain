@@ -22,7 +22,7 @@ services:
       BRAIN_DB_PATH: /data/nous_brain.db
       QDRANT_URL: http://qdrant:6333
       BRAIN_VECTOR_ENABLED: "true"
-      BRAIN_EMBEDDING_MODEL: intfloat/multilingual-e5-small
+      BRAIN_EMBEDDING_MODEL: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
       BRAIN_SYNC_INTERVAL_SECONDS: "1800"
     volumes:
       - ./knowledge:/knowledge:ro
