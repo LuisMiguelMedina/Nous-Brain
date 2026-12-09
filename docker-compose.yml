@@ -24,6 +24,7 @@ services:
       BRAIN_VECTOR_ENABLED: "true"
       BRAIN_EMBEDDING_MODEL: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
       BRAIN_SYNC_INTERVAL_SECONDS: "1800"
+      FASTEMBED_CACHE_PATH: /data/fastembed_cache
     volumes:
       - ./knowledge:/knowledge:ro
       - nous-brain-data:/data

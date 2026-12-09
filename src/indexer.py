@@ -19,8 +19,9 @@ SUPPORTED_EXTENSIONS = {".md", ".txt", ".rst", ".json", ".yaml", ".yml", ".pdf"}
 def init_db(db_path: Path) -> None:
     """Create SQLite FTS5 tables if they do not exist."""
     db_path.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(str(db_path))
+    conn = sqlite3.connect(str(db_path), timeout=30.0)
     try:
+        conn.execute("PRAGMA journal_mode=WAL")
         conn.executescript(
             """
             CREATE TABLE IF NOT EXISTS documents (
@@ -203,7 +204,7 @@ def sync_knowledge_base(
         if d.is_dir() and not d.name.startswith(".") and (target_area is None or d.name == target_area)
     ]
 
-    conn = sqlite3.connect(str(settings.db_path))
+    conn = sqlite3.connect(str(settings.db_path), timeout=30.0)
     updated = 0
     removed = 0
     unchanged = 0
@@ -266,6 +267,8 @@ def sync_knowledge_base(
                     except Exception as exc:
                         log.warning("Vector sync failed for %s/%s: %s", area, rel_path, exc)
                 updated += 1
+                if updated % 10 == 0:
+                    conn.commit()
 
             for old_path in set(existing_hashes) - seen_paths:
                 conn.execute(
