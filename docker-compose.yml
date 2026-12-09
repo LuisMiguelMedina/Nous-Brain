@@ -1,0 +1,32 @@
+services:
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: nous-brain-qdrant
+    restart: unless-stopped
+    volumes:
+      - nous-brain-qdrant:/qdrant/storage
+
+  nous-brain:
+    build: .
+    container_name: nous-brain-api
+    restart: unless-stopped
+    depends_on:
+      - qdrant
+    ports:
+      - "127.0.0.1:8090:8090"
+    env_file:
+      - .env
+    environment:
+      BRAIN_KNOWLEDGE_DIR: /knowledge
+      BRAIN_DB_PATH: /data/nous_brain.db
+      QDRANT_URL: http://qdrant:6333
+      BRAIN_VECTOR_ENABLED: "true"
+      BRAIN_EMBEDDING_MODEL: intfloat/multilingual-e5-small
+      BRAIN_SYNC_INTERVAL_SECONDS: "1800"
+    volumes:
+      - ./knowledge:/knowledge:ro
+      - nous-brain-data:/data
+
+volumes:
+  nous-brain-qdrant:
+  nous-brain-data:
