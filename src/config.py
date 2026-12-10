@@ -22,6 +22,7 @@ class BrainSettings:
     chunk_overlap: int
     admin_token: str
     scoped_tokens: dict[str, set[str]]
+    fts_only_areas: set[str]
 
 
 def _parse_scoped_tokens(raw: str) -> dict[str, set[str]]:
@@ -70,6 +71,9 @@ def load_settings() -> BrainSettings:
     chunk_overlap = int(os.environ.get("BRAIN_CHUNK_OVERLAP", "200"))
     admin_token = os.environ.get("BRAIN_ADMIN_TOKEN", "").strip()
     scoped_tokens = _parse_scoped_tokens(os.environ.get("BRAIN_SCOPED_TOKENS", ""))
+    fts_only_areas = {
+        a.strip() for a in os.environ.get("BRAIN_FTS_ONLY_AREAS", "odoo-19-code").split(",") if a.strip()
+    }
 
     return BrainSettings(
         knowledge_dir=knowledge_dir,
@@ -82,4 +86,5 @@ def load_settings() -> BrainSettings:
         chunk_overlap=max(0, min(chunk_overlap, 500)),
         admin_token=admin_token,
         scoped_tokens=scoped_tokens,
+        fts_only_areas=fts_only_areas,
     )

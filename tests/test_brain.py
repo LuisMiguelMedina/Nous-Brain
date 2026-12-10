@@ -36,6 +36,7 @@ def _make_settings(tmp_path: Path) -> BrainSettings:
         chunk_overlap=100,
         admin_token="admin-secret",
         scoped_tokens={"work-secret": {"odoo_patrones"}},
+        fts_only_areas={"odoo-19-code"},
     )
 
 

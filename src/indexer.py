@@ -13,7 +13,12 @@ from src.config import BrainSettings
 
 log = logging.getLogger("nous_brain.indexer")
 
-SUPPORTED_EXTENSIONS = {".md", ".txt", ".rst", ".json", ".yaml", ".yml", ".pdf"}
+SUPPORTED_EXTENSIONS = {
+    ".md", ".txt", ".rst", ".json", ".yaml", ".yml", ".pdf",
+    ".py", ".xml", ".js", ".ts", ".scss", ".css",
+}
+MAX_FILE_BYTES = 512 * 1024
+SKIP_PATH_PARTS = {"i18n", "node_modules", "__pycache__", ".git"}
 
 
 def init_db(db_path: Path) -> None:
@@ -224,7 +229,13 @@ def sync_knowledge_base(
                     continue
                 if file_path.name.startswith(".") or file_path.suffix.lower() not in SUPPORTED_EXTENSIONS:
                     continue
+                if file_path.name.endswith((".min.js", ".min.css")):
+                    continue
                 rel_path = file_path.relative_to(area_dir).as_posix()
+                if any(part in SKIP_PATH_PARTS for part in file_path.relative_to(area_dir).parts):
+                    continue
+                if file_path.stat().st_size > MAX_FILE_BYTES:
+                    continue
                 seen_paths.add(rel_path)
 
                 raw_bytes = file_path.read_bytes()
@@ -261,13 +272,15 @@ def sync_knowledge_base(
                     """,
                     (area, rel_path, title, digest),
                 )
-                if vector_sync is not None:
+                use_vectors = vector_sync is not None and area not in settings.fts_only_areas
+                if use_vectors:
                     try:
                         vector_sync.upsert_doc(area, rel_path, title, chunks)
                     except Exception as exc:
                         log.warning("Vector sync failed for %s/%s: %s", area, rel_path, exc)
                 updated += 1
-                if updated % 10 == 0:
+                commit_every = 10 if use_vectors else 100
+                if updated % commit_every == 0:
                     conn.commit()
 
             for old_path in set(existing_hashes) - seen_paths:
