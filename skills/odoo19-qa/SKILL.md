@@ -43,14 +43,15 @@ La mayoría de las instancias de Odoo 19 operan en la nube (Odoo Online / Odoo.s
 ## 4. Casos de uso end-to-end con Cursor Browser (URL en la nube)
 A partir de los `#### Scenario:` de `specs/<capability>/spec.md`, define una matriz de **User Cases** (flujo feliz, validaciones, permisos/roles y casos borde):
 
-1. **Prioridad de ejecución:**
-   - Si la prueba por API vía `.env` ya cubre la lógica de negocio y el cambio no requiere inspección visual/OWL, valida primero todos los User Cases por API.
-   - Si el cambio incluye vistas, wizards, OWL o POS que requieran validación visual en UI, abre en **Cursor Browser** la `ODOO_URL` del `.env` (nunca `localhost` salvo que `.env` apunte ahí).
-2. **Ejecución en Cursor Browser (cuando aplique UI):**
+1. **Regla obligatoria para cambios en vistas (UI):**
+   - **Si se creó o modificó cualquier vista** (`views/*.xml`, `ir.ui.view`, `<xpath>`, templates QWeb/OWL/POS, menús o wizards), es **OBLIGATORIO** agregar y ejecutar pruebas de UI (User Cases en **Cursor Browser** contra la `ODOO_URL` del `.env` y, cuando corresponda, tests/tours de UI en el módulo). **No se puede aprobar QA solo con pruebas de API si hubo cambios en vistas.**
+   - Si el cambio es puramente backend/modelo sin tocar vistas ni OWL/POS, basta con validar los User Cases por API vía `.env`.
+2. **Ejecución en Cursor Browser (obligatoria si hubo cambios en vistas):**
+   - Abre en **Cursor Browser** la `ODOO_URL` del `.env` (nunca `localhost` salvo que `.env` apunte ahí).
    - Navega por el menú o acción correspondiente hasta la vista/pantalla del cambio.
-   - Interactúa como usuario real: crea/edita registros, ejecuta botones, wizards, flujos de POS o reportes.
+   - Interactúa como usuario real: crea/edita registros, valida campos visibles/ocultos/readonly, ejecuta botones, wizards, flujos de POS o reportes.
    - Verifica persistencia tras recargar y revisa la consola del navegador / peticiones RPC para confirmar que no hay errores JS ni tracebacks de Odoo.
-   - Si el login en navegador está bloqueado por 2FA/SSO, reporta el bloqueo y respalda la verificación con los resultados de API vía `.env`.
+   - Si el login en navegador está bloqueado por 2FA/SSO, repórtalo explícitamente como **bloqueo de UI pendiente de validación** (nunca lo des por aprobado solo con API).
 3. **Evidencia:** documenta por cada User Case el estado (`PASS` / `FAIL`), método (`API .env` / `Cursor Browser`) y comportamiento observado.
 
 ## 5. Reporte final de QA
