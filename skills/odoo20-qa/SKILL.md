@@ -40,17 +40,25 @@ La mayoría de las instancias de Odoo 20 operan en la nube (Odoo Online / Odoo.s
      - Limpieza o rollback de registros de prueba creados en la nube (o uso de base de staging/rama indicada en `.env`).
 3. Registra exactamente qué comandos/scripts se corrieron y su resultado real (sin omitir fallos ni pruebas saltadas).
 
-## 4. Casos de uso end-to-end con Cursor Browser (URL en la nube)
-A partir de los `#### Scenario:` de `specs/<capability>/spec.md`, define una matriz de **User Cases** (flujo feliz, validaciones, permisos/roles y casos borde):
+## 4. Casos de uso end-to-end (API + Cursor Browser)
+A partir de los `#### Scenario:` de `specs/<capability>/spec.md`, define y ejecuta una **matriz completa de User Cases** (tanto en API `.env` como en UI cuando aplique). **Está prohibido probar solo el happy path:**
 
-1. **Prioridad de ejecución:**
-   - Si la prueba por API vía `.env` ya cubre la lógica de negocio y el cambio no requiere inspección visual/OWL, valida primero todos los User Cases por API.
-   - Si el cambio incluye vistas, wizards, OWL o POS que requieran validación visual en UI, abre en **Cursor Browser** la `ODOO_URL` del `.env` (nunca `localhost` salvo que `.env` apunte ahí).
-2. **Ejecución en Cursor Browser (cuando aplique UI):**
+- **Cobertura mínima obligatoria (cada uno como User Case separado y probado individualmente):**
+  1. **Happy path(s):** flujo(s) principal(es) completo(s) de principio a fin.
+  2. **Casos borde / límites:** campos vacíos/opcionales, valores límite, duplicados, cancelación o retroceso de estados.
+  3. **Validaciones y errores:** entradas inválidas que deben mostrar `ValidationError` / `UserError` claros en UI/API sin romper la pantalla ni arrojar tracebacks.
+  4. **Permisos y multi-compañía:** usuario sin permisos (debe bloquear correctamente) y cambio/aislamiento de compañía (`allowed_company_ids`).
+  5. **Persistencia:** recargar la vista o reconsultar vía API después de guardar/ejecutar acciones para confirmar que el estado persistió.
+
+1. **Regla obligatoria para cambios en vistas (UI):**
+   - **Si se creó o modificó cualquier vista** (`views/*.xml`, `ir.ui.view`, `<xpath>`, templates QWeb/OWL/POS, menús o wizards), es **OBLIGATORIO** diseñar y ejecutar **todos los User Cases anteriores en UI** (en **Cursor Browser** contra la `ODOO_URL` del `.env` y, cuando corresponda, tests/tours de UI en el módulo). **No se puede probar solo el happy path en UI ni aprobar QA solo con pruebas de API si hubo cambios en vistas.**
+   - Si el cambio es puramente backend/modelo sin tocar vistas ni OWL/POS, valida todos esos User Cases por API vía `.env`.
+2. **Ejecución en Cursor Browser (obligatoria si hubo cambios en vistas):**
+   - Abre en **Cursor Browser** la `ODOO_URL` del `.env` (nunca `localhost` salvo que `.env` apunte ahí).
    - Navega por el menú o acción correspondiente hasta la vista/pantalla del cambio.
-   - Interactúa como usuario real: crea/edita registros, ejecuta botones, wizards, flujos de POS o reportes.
+   - Interactúa como usuario real: crea/edita registros, valida campos visibles/ocultos/readonly, ejecuta botones, wizards, flujos de POS o reportes.
    - Verifica persistencia tras recargar y revisa la consola del navegador / peticiones RPC para confirmar que no hay errores JS ni tracebacks de Odoo.
-   - Si el login en navegador está bloqueado por 2FA/SSO, reporta el bloqueo y respalda la verificación con los resultados de API vía `.env`.
+   - Si el login en navegador está bloqueado por 2FA/SSO, repórtalo explícitamente como **bloqueo de UI pendiente de validación** (nunca lo des por aprobado solo con API).
 3. **Evidencia:** documenta por cada User Case el estado (`PASS` / `FAIL`), método (`API .env` / `Cursor Browser`) y comportamiento observado.
 
 ## 5. Reporte final de QA
