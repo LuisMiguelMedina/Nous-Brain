@@ -72,7 +72,7 @@ def load_settings() -> BrainSettings:
     admin_token = os.environ.get("BRAIN_ADMIN_TOKEN", "").strip()
     scoped_tokens = _parse_scoped_tokens(os.environ.get("BRAIN_SCOPED_TOKENS", ""))
     fts_only_areas = {
-        a.strip() for a in os.environ.get("BRAIN_FTS_ONLY_AREAS", "odoo-19-code").split(",") if a.strip()
+        a.strip() for a in os.environ.get("BRAIN_FTS_ONLY_AREAS", "odoo-19-code,odoo-20-code").split(",") if a.strip()
     }
 
     return BrainSettings(
