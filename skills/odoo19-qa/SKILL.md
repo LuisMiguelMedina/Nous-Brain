@@ -26,22 +26,32 @@ Contrasta el código implementado contra `nous-brain` (`brain_search` / `brain_g
    - **Vistas & OWL:** herencia solo por `<xpath>`, sin estilos inline ni antipatrones JS/OWL.
    - **Estilo y limpieza:** linters (`ruff`, `black`) y convenciones de nombres sin código muerto ni `print()`.
 
-## 3. Pruebas automatizadas
-1. Ejecuta linters del proyecto (`ruff check .`, `black --check .` o equivalentes).
-2. Ejecuta los tests del módulo (`odoo-bin` / suite configurada) y verifica que existan tests para happy path y edge cases de los métodos/campos nuevos.
-3. Registra exactamente qué comandos se corrieron y su resultado real (sin omitir fallos ni pruebas saltadas).
+## 3. Pruebas automatizadas y validación por API (`.env` en la nube)
+La mayoría de las instancias de Odoo 19 operan en la nube (Odoo Online / Odoo.sh), por lo que **no asumas ni busques un `odoo-bin` o servidor local** salvo que el proyecto lo configure explícitamente.
 
-## 4. Casos de uso end-to-end con Cursor Browser
-A partir de los `#### Scenario:` de `specs/<capability>/spec.md`, define una matriz de **User Cases** (flujo feliz, validaciones, permisos/roles y casos borde) y ejecútalos usando **Cursor Browser**:
+1. **Linters y pruebas locales del repo:**
+   - Ejecuta linters (`ruff check .`, `black --check .` o equivalentes) y tests unitarios locales disponibles.
+2. **Pruebas funcionales y de User Cases vía API usando `.env`:**
+   - Busca el archivo `.env` del proyecto (sin imprimir ni exponer secretos/API keys en el reporte) para obtener la configuración de conexión a la instancia en la nube (ej. `ODOO_URL`, `ODOO_DB`, `ODOO_USER` / `ODOO_LOGIN`, `ODOO_API_KEY` / `ODOO_PASSWORD`).
+   - Si falta `.env` o alguna variable requerida, indícalo como bloqueante y pide las variables faltantes sin inventar endpoints ni credenciales.
+   - Ejecuta scripts/tests de integración por API (XML-RPC, JSON-RPC o JSON-2 según `area: "odoo19"`) contra la URL del `.env` para validar cada escenario de `specs/`:
+     - Autenticación y permisos por rol/compañía (`allowed_company_ids`).
+     - Creación, lectura, escritura, campos computados, restricciones (`ValidationError` / `UserError`) y acciones de flujo.
+     - Limpieza o rollback de registros de prueba creados en la nube (o uso de base de staging/rama indicada en `.env`).
+3. Registra exactamente qué comandos/scripts se corrieron y su resultado real (sin omitir fallos ni pruebas saltadas).
 
-1. **Preparación:** abre la URL de la instancia Odoo 19 objetivo en Cursor Browser e inicia sesión con el usuario/rol adecuado para cada escenario.
-2. **Ejecución de cada User Case:**
+## 4. Casos de uso end-to-end con Cursor Browser (URL en la nube)
+A partir de los `#### Scenario:` de `specs/<capability>/spec.md`, define una matriz de **User Cases** (flujo feliz, validaciones, permisos/roles y casos borde):
+
+1. **Prioridad de ejecución:**
+   - Si la prueba por API vía `.env` ya cubre la lógica de negocio y el cambio no requiere inspección visual/OWL, valida primero todos los User Cases por API.
+   - Si el cambio incluye vistas, wizards, OWL o POS que requieran validación visual en UI, abre en **Cursor Browser** la `ODOO_URL` del `.env` (nunca `localhost` salvo que `.env` apunte ahí).
+2. **Ejecución en Cursor Browser (cuando aplique UI):**
    - Navega por el menú o acción correspondiente hasta la vista/pantalla del cambio.
    - Interactúa como usuario real: crea/edita registros, ejecuta botones, wizards, flujos de POS o reportes.
-   - Verifica el resultado visual en pantalla y recarga si es necesario para confirmar persistencia en base de datos.
-   - Revisa la consola del navegador y peticiones de red/RPC para confirmar que no hay errores JS, tracebacks de Odoo ni respuestas HTTP 4xx/5xx inesperadas.
-3. **Evidencia:** documenta por cada User Case el estado (`PASS` / `FAIL`), pasos ejecutados y comportamiento observado.
-   - Si falta URL, credenciales o la instancia no está levantada, repórtalo como bloqueado sin inventar resultados de navegador.
+   - Verifica persistencia tras recargar y revisa la consola del navegador / peticiones RPC para confirmar que no hay errores JS ni tracebacks de Odoo.
+   - Si el login en navegador está bloqueado por 2FA/SSO, reporta el bloqueo y respalda la verificación con los resultados de API vía `.env`.
+3. **Evidencia:** documenta por cada User Case el estado (`PASS` / `FAIL`), método (`API .env` / `Cursor Browser`) y comportamiento observado.
 
 ## 5. Reporte final de QA
 Presenta un reporte claro y accionable:
