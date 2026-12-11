@@ -61,9 +61,22 @@ A partir de los `#### Scenario:` de `specs/<capability>/spec.md`, define y ejecu
    - Si el login en navegador está bloqueado por 2FA/SSO, repórtalo explícitamente como **bloqueo de UI pendiente de validación** (nunca lo des por aprobado solo con API).
 3. **Evidencia:** documenta por cada User Case el estado (`PASS` / `FAIL`), método (`API .env` / `Cursor Browser`) y comportamiento observado.
 
-## 5. Reporte final de QA
+## 5. Loop de Corrección y Re-diagnóstico (hasta quedar 100% en verde)
+QA **no se detiene en el primer reporte de fallos**: opera como un **ciclo iterativo** hasta lograr una pasada completa sin errores:
+
+1. **Diagnóstico del ciclo:** ejecuta las fases 2, 3 y 4 (auditoría de estándares/contratos, linters/tests, API `.env` y User Cases / Cursor Browser).
+2. **Evaluación de salida:**
+   - **Todo en verde** (`0` hallazgos `Critical`/`Major`, `0` errores de linter/test y **100% de User Cases en `PASS`**) → sal del loop y entrega el reporte final aprobado.
+   - **Hay fallos** → pasa al paso 3.
+3. **Corrección:**
+   - Corrige cada fallo directamente en el código o vistas (consultando `odoo-19-code` y `odoo19` en `nous-brain` antes de editar; prohibido saltar tests o relajar aserciones).
+   - Si en la corrección tocas alguna vista, se mantiene obligatoria la batería completa de pruebas de UI.
+4. **Re-diagnóstico:** vuelve al paso 1 ejecutando un **nuevo ciclo completo** de validación sobre la versión corregida. Repite hasta que un ciclo completo cierre **todo en verde**.
+   - *Única excepción de parada:* si existe un bloqueo externo irresoluble por el agente (falta `.env`, credenciales inválidas, 2FA/SSO en navegador o caída del entorno), detente y repórtalo explícitamente sin fingir aprobación.
+
+## 6. Reporte final de QA (solo al cerrar un ciclo en verde o por bloqueo externo)
 Presenta un reporte claro y accionable:
-1. **Hallazgos de auditoría** ordenados por severidad (`Critical`, `Major`, `Minor`, `Cosmetic`), indicando archivo/línea, norma o requisito violado y corrección concreta.
-2. **Resultados de linters y tests automatizados**.
-3. **Matriz de User Cases (Cursor Browser)** con evidencia `PASS` / `FAIL`.
-4. **Veredicto:** `Aprobado para Archive (openspec archive)` o `Requiere correcciones` (listando bloqueantes).
+1. **Resumen de ciclos ejecutados:** cuántos ciclos tomó llegar a verde y qué correcciones se aplicaron en cada iteración.
+2. **Resultados de linters y tests automatizados** del último ciclo en verde.
+3. **Matriz de User Cases (API `.env` + Cursor Browser)** del último ciclo con evidencia `PASS` / `FAIL`.
+4. **Veredicto:** `Aprobado para Archive (openspec archive)` (solo si el último ciclo cerró 100% en verde) o `Bloqueado` (si falta acceso/entorno externo).
