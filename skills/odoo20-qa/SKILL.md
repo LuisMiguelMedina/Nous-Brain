@@ -25,6 +25,7 @@ Contrasta el código implementado contra `nous-brain` (`brain_search` / `brain_g
    - **Seguridad & Multi-compañía:** todo modelo nuevo tiene entrada en `ir.model.access.csv`; se respeta `allowed_company_ids` y permisos de grupo.
    - **Vistas & OWL:** herencia solo por `<xpath>`, sin estilos inline ni antipatrones JS/OWL.
    - **Estilo y limpieza:** linters (`ruff`, `black`) y convenciones de nombres sin código muerto ni `print()`.
+   - **Compatibilidad de Python:** Odoo 20.0 soporta **Python 3.12 como mínimo y 3.14 como máximo** (`MIN_PY_VERSION = (3, 12)` y `MAX_PY_VERSION = (3, 14)` en `odoo/release.py`; docs `administration/on_premise/source.rst`). Rechaza código que use sintaxis o APIs que requieran una versión superior a la mínima soportada (ej. novedades exclusivas de 3.13/3.14) salvo que el proyecto fije explícitamente una versión mayor, y verifica que `ruff` use `target-version = "py312"` como base.
 
 ## 3. Pruebas automatizadas y validación por API (`.env` en la nube)
 La mayoría de las instancias de Odoo 20 operan en la nube (Odoo Online / Odoo.sh), por lo que **no asumas ni busques un `odoo-bin` o servidor local** salvo que el proyecto lo configure explícitamente.
