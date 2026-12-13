@@ -1,6 +1,6 @@
 ---
 name: odoo20-qa
-description: Audita una implementación OpenSpec en Odoo 20 verificando contratos de código contra odoo-20-code, estándares de odoo20 en nous-brain, pruebas automatizadas y ejecución de casos de uso end-to-end con Cursor Browser. Úsala cuando el usuario pida hacer QA, revisar cumplimiento de specs/normas o probar user cases en Odoo 20.
+description: Audita una implementación OpenSpec en Odoo 20 verificando contratos de código contra odoo-20-code, estándares de odoo20 y Python314 en nous-brain, pruebas automatizadas y ejecución de casos de uso end-to-end con Cursor Browser. Úsala cuando el usuario pida hacer QA, revisar cumplimiento de specs/normas o probar user cases en Odoo 20.
 ---
 
 # Odoo 20 + OpenSpec QA (`nous-brain` + Cursor Browser)
@@ -25,7 +25,8 @@ Contrasta el código implementado contra `nous-brain` (`brain_search` / `brain_g
    - **Seguridad & Multi-compañía:** todo modelo nuevo tiene entrada en `ir.model.access.csv`; se respeta `allowed_company_ids` y permisos de grupo.
    - **Vistas & OWL:** herencia solo por `<xpath>`, sin estilos inline ni antipatrones JS/OWL.
    - **Estilo y limpieza:** linters (`ruff`, `black`) y convenciones de nombres sin código muerto ni `print()`.
-   - **Compatibilidad de Python:** Odoo 20.0 soporta **Python 3.12 como mínimo y 3.14 como máximo** (`MIN_PY_VERSION = (3, 12)` y `MAX_PY_VERSION = (3, 14)` en `odoo/release.py`; docs `administration/on_premise/source.rst`). Rechaza código que use sintaxis o APIs que requieran una versión superior a la mínima soportada (ej. novedades exclusivas de 3.13/3.14) salvo que el proyecto fije explícitamente una versión mayor, y verifica que `ruff` use `target-version = "py312"` como base.
+4. **Reglamento más reciente de Python (`area: "Python314"`):**
+   - Consulta `brain_search` / `brain_get_doc` en `area: "Python314"` para verificar uso correcto de la biblioteca estándar, tipado, manejo de excepciones y convenciones actuales de Python, manteniendo compatibilidad con el mínimo de Odoo 20 (`3.12`).
 
 ## 3. Pruebas automatizadas y validación por API (`.env` en la nube)
 La mayoría de las instancias de Odoo 20 operan en la nube (Odoo Online / Odoo.sh), por lo que **no asumas ni busques un `odoo-bin` o servidor local** salvo que el proyecto lo configure explícitamente.
@@ -70,7 +71,7 @@ QA **no se detiene en el primer reporte de fallos**: opera como un **ciclo itera
    - **Todo en verde** (`0` hallazgos `Critical`/`Major`, `0` errores de linter/test y **100% de User Cases en `PASS`**) → sal del loop y entrega el reporte final aprobado.
    - **Hay fallos** → pasa al paso 3.
 3. **Corrección:**
-   - Corrige cada fallo directamente en el código o vistas (consultando `odoo-20-code` y `odoo20` en `nous-brain` antes de editar; prohibido saltar tests o relajar aserciones).
+   - Corrige cada fallo directamente en el código o vistas (consultando `odoo-20-code`, `odoo20` y `Python314` en `nous-brain` antes de editar; prohibido saltar tests o relajar aserciones).
    - Si en la corrección tocas alguna vista, se mantiene obligatoria la batería completa de pruebas de UI.
 4. **Re-diagnóstico:** vuelve al paso 1 ejecutando un **nuevo ciclo completo** de validación sobre la versión corregida. Repite hasta que un ciclo completo cierre **todo en verde**.
    - *Única excepción de parada:* si existe un bloqueo externo irresoluble por el agente (falta `.env`, credenciales inválidas, 2FA/SSO en navegador o caída del entorno), detente y repórtalo explícitamente sin fingir aprobación.

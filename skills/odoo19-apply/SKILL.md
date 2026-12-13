@@ -1,6 +1,6 @@
 ---
 name: odoo19-apply
-description: Implementa paso a paso un cambio OpenSpec (openspec/changes/<change-name>/tasks.md) en Odoo 19 consultando el código fuente oficial (area "odoo-19-code") y las guías de calidad de Odoo 19 (area "odoo19") en nous-brain. Úsala cuando el usuario pida aplicar, implementar o desarrollar una propuesta OpenSpec en Odoo 19.
+description: Implementa paso a paso un cambio OpenSpec (openspec/changes/<change-name>/tasks.md) en Odoo 19 consultando el código fuente oficial (area "odoo-19-code"), las guías de calidad de Odoo 19 (area "odoo19") y la documentación de Python 3.14 (area "Python314") en nous-brain. Úsala cuando el usuario pida aplicar, implementar o desarrollar una propuesta OpenSpec en Odoo 19.
 ---
 
 # Odoo 19 + OpenSpec Apply (`nous-brain`)
@@ -32,6 +32,9 @@ Usa `brain_search` y `brain_get_doc` en `area: "odoo19"` para alinear el código
 - **Vistas y OWL:** herencia exclusivamente por `<xpath>`, nomenclatura estándar de XML IDs (`<modulo>.<tipo>_<descripcion>`), componentes OWL 2 limpios con `static props` y servicios.
 - **Tests:** pruebas unitarias/funcionales cubriendo happy path, validaciones y casos borde según la guía oficial de testing de Odoo 19.
 
+### 2.3 Referencia de Python (`area: "Python314"`)
+Usa `brain_search` y `brain_get_doc` en `area: "Python314"` para consultar la biblioteca estándar, tipado, manejo de excepciones y buenas prácticas más recientes de Python al escribir código, respetando siempre el rango soportado por Odoo 19 (**Python 3.10–3.14**).
+
 > **Regla estricta:** Nunca adivines un campo, método o XML ID de Odoo 19. Si no aparece en `nous-brain`, búscalo con otro término antes de escribir código.
 
 ## 3. Ejecución controlada de `tasks.md`
@@ -43,5 +46,5 @@ Usa `brain_search` y `brain_get_doc` en `area: "odoo19"` para alinear el código
 ## 4. Entrega de implementación
 Al finalizar todas las tareas:
 - Resume los archivos creados/modificados y las tareas marcadas en `tasks.md`.
-- Lista las consultas clave realizadas en `odoo-19-code` y `odoo19`.
+- Lista las consultas clave realizadas en `odoo-19-code`, `odoo19` y `Python314`.
 - Indica que el cambio está listo para auditoría y pruebas de usuario con `odoo19-qa`.
